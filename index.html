@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#090709">
   <title>hy4ri</title>
   <link rel="icon" type="image/svg+xml" href="./favicon.svg">
@@ -17,7 +17,7 @@
     }
 
     * { box-sizing: border-box; }
-    html, body { margin: 0; width: 100%; height: 100%; overflow: hidden; }
+    html, body { margin: 0; width: 100%; height: 100%; height: 100dvh; overflow: hidden; }
     body {
       background: linear-gradient(to bottom, transparent 43%, #09040773 66%, #080507 100%),
                   radial-gradient(ellipse at 50% 53%, #1b1115, #100b0e 55%, #050406);
@@ -69,9 +69,10 @@
       opacity: .85;
       border-radius: 6px;
       filter: drop-shadow(0 2px 4px #000);
+      -webkit-tap-highlight-color: transparent;
       transition: color .18s, opacity .18s, transform .18s;
     }
-    .socials a:hover, .socials a:focus-visible {
+    .socials a:hover, .socials a:focus-visible, .socials a:active {
       color: var(--hover-red);
       opacity: 1;
       transform: translateY(-2px);
@@ -80,8 +81,23 @@
     .socials svg { width: 22px; height: 22px; }
 
     @media (max-width: 600px) {
-      .profile { top: 36%; }
-      .wordmark { font-size: clamp(68px, 19vw, 114px); }
+      .profile {
+        top: 34%;
+        width: 100%;
+        padding-inline: 16px;
+        gap: clamp(20px, 5vw, 28px);
+      }
+      .wordmark { font-size: clamp(72px, 24vw, 132px); }
+      .socials { gap: 14px; }
+      .socials a { width: 44px; height: 44px; }
+      .socials svg { width: 24px; height: 24px; }
+    }
+    @media (max-height: 520px) and (orientation: landscape) {
+      .profile { top: 30%; gap: 14px; }
+      .wordmark { font-size: clamp(56px, 16vh, 110px); }
+    }
+    @media (pointer: coarse) {
+      .socials a { width: 44px; height: 44px; }
     }
     @media (prefers-reduced-motion: reduce) {
       .socials a { transition: none; }
@@ -145,14 +161,19 @@
         return sprites.find(sprite => sprite.width >= width) || sprites.at(-1);
       }
 
+      function sceneUnit(width, height) {
+        // Keep landscape desktop identical; scale portrait screens off height so lilies stay lush.
+        return Math.min(height * 1.65, Math.max(width, height * 1.05));
+      }
+
       // Draw the farthest rows once on resize, not on every animation frame.
       function drawDistance(width, height, scale) {
         const g = distantCtx;
         g.setTransform(scale, 0, 0, scale, 0, 0);
         g.clearRect(0, 0, width, height);
         seed = 9172;
-        const count = Math.round(Math.max(24, Math.min(100, width / 16)));
-        const unit = Math.min(width, height * 1.65);
+        const unit = sceneUnit(width, height);
+        const count = Math.round(Math.max(36, Math.min(100, Math.max(width / 16, unit / 18))));
         for (let i = 0; i < count; i++) {
           const depth = (i + random()) / count;
           const size = unit * (.022 + .045 * depth) * (.7 + .6 * random());
@@ -169,8 +190,8 @@
 
       function buildField(width, height, scale) {
         seed = 172; // Preserve the original field's seeded arrangement.
-        const count = Math.round(Math.max(65, Math.min(220, width / 7)));
-        const unit = Math.min(width, height * 1.65);
+        const unit = sceneUnit(width, height);
+        const count = Math.round(Math.max(90, Math.min(220, Math.max(width / 7, unit / 8))));
         plants = [];
         for (let i = 0; i < count; i++) {
           const depth = Math.pow(random(), 1.45);
@@ -219,8 +240,8 @@
 
       function resize() {
         if (!ready) return;
-        const width = Math.max(1, innerWidth);
-        const height = Math.max(1, innerHeight);
+        const width = Math.max(1, field.clientWidth || innerWidth);
+        const height = Math.max(1, field.clientHeight || innerHeight);
         const scale = Math.min(devicePixelRatio || 1, 1.5, Math.sqrt(3e6 / (width * height)));
         field.width = Math.max(1, Math.round(width * scale));
         field.height = Math.max(1, Math.round(height * scale));
